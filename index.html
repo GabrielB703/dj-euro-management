@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ Euro Management — A Project by Pomadex Productions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0f10;
+    --ink-2:#15181a;
+    --paper:#f6f4ee;
+    --paper-dim:#c9c6bc;
+    --cyan:#ff7a3c;
+    --cyan-deep:#c9531b;
+    --amber:#ffb547;
+    --line:rgba(246,244,238,0.12);
+    --line-soft:rgba(246,244,238,0.07);
+    --mono:'JetBrains Mono', monospace;
+    --display:'Archivo Black', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;background:var(--ink);}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--cyan);color:var(--ink);}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px;}
+  img{max-width:100%;display:block;}
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+    outline:2px solid var(--cyan); outline-offset:3px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:200;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 32px;
+    background:var(--ink);
+    border-bottom:1px solid var(--line);
+    transition:padding .3s ease, box-shadow .3s ease;
+  }
+  nav.scrolled{padding:14px 32px;box-shadow:0 8px 24px -12px rgba(0,0,0,0.5);}
+  .nav-mark{font-family:var(--display);font-size:16px;letter-spacing:0.02em;}
+  .nav-mark .dot{color:var(--cyan);}
+  .nav-links{display:flex;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;}
+  .nav-links a{opacity:0.68;transition:opacity .2s;position:relative;}
+  .nav-links a:hover{opacity:1;}
+  .nav-cta{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+    padding:11px 22px;border:1px solid var(--paper);border-radius:2px;
+    transition:all .25s;background:none;color:var(--paper);
+  }
+  .nav-cta:hover{background:var(--cyan);border-color:var(--cyan);color:var(--ink);}
+
+  .scroll-progress{
+    position:fixed;top:0;left:0;height:2px;background:var(--cyan);
+    z-index:300;width:0%;transition:width .1s linear;
+    box-shadow:0 0 8px rgba(255,122,60,0.6);
+  }
+  @media(max-width:1000px){
+    .nav-links{display:none;}
+    .nav-cta{padding:9px 16px;font-size:10px;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+    padding:140px 32px 90px;
+    background:
+      radial-gradient(ellipse 1000px 560px at 80% 10%, rgba(255,122,60,0.14), transparent 62%),
+      radial-gradient(ellipse 700px 400px at 8% 95%, rgba(255,181,71,0.08), transparent 60%),
+      var(--ink);
+    border-bottom:1px solid var(--line);
+  }
+  .hero-grid{max-width:1240px;margin:0 auto;width:100%;display:grid;grid-template-columns:1.15fr 0.85fr;gap:60px;align-items:center;}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px;margin-bottom:26px;}
+  .eyebrow::before{content:'';width:26px;height:1px;background:var(--cyan);}
+  h1.hero-title{font-family:var(--display);font-size:clamp(42px, 6vw, 82px);line-height:0.97;letter-spacing:-0.01em;text-transform:uppercase;}
+  h1.hero-title .accent{color:var(--cyan);}
+  .hero-sub{margin-top:26px;font-size:17.5px;line-height:1.62;color:rgba(246,244,238,0.72);max-width:540px;}
+  .hero-cta-row{margin-top:38px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+  .btn{font-family:var(--mono);font-size:12.5px;letter-spacing:0.06em;text-transform:uppercase;padding:16px 28px;border:1px solid var(--paper);border-radius:2px;transition:all .25s ease;display:inline-block;background:none;color:var(--paper);}
+  .btn-solid{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+  .btn-solid:hover{background:var(--cyan);border-color:var(--cyan);}
+  .btn-ghost{border-color:var(--line);color:var(--paper);}
+  .btn-ghost:hover{border-color:var(--paper);}
+  .hero-locs{margin-top:44px;display:flex;gap:24px;font-family:var(--mono);font-size:11.5px;color:rgba(246,244,238,0.5);flex-wrap:wrap;}
+  .hero-locs span::before{content:'— ';color:var(--cyan);}
+
+  /* --- badge signature (rotating seal, replaces vinyl for the management brand) --- */
+  .vinyl-stage{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;}
+  .vinyl-tilt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .15s ease-out;}
+  .vinyl-disc{
+    width:78%;aspect-ratio:1/1;border-radius:50%;
+    background:repeating-radial-gradient(circle at center,#1a1c1d 0px,#1a1c1d 2px,#0c0d0e 3px,#0c0d0e 4px);
+    box-shadow:0 0 0 1px rgba(246,244,238,0.08), 0 50px 90px -24px rgba(255,122,60,0.28);
+    position:relative;animation:spin 14s linear infinite;
+  }
+  .vinyl-disc::before{
+    content:'';position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg, rgba(255,122,60,0.14), transparent 25%, transparent 75%, rgba(255,122,60,0.14));
+  }
+  .vinyl-label{
+    position:absolute;width:34%;height:34%;border-radius:50%;background:var(--cyan);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;
+  }
+  .vinyl-label span{font-family:var(--display);font-size:10px;color:var(--ink);letter-spacing:0.02em;}
+  .vinyl-label .sub{font-family:var(--mono);font-size:6px;color:rgba(13,15,16,0.65);margin-top:2px;letter-spacing:0.08em;}
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .vinyl-stage{max-width:270px;margin:0 auto;}
+  }
+
+  /* ---------- SECTION SCAFFOLDING ---------- */
+  section{padding:130px 0;position:relative;background:var(--ink);}
+  .label-row{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .label-num{font-family:var(--mono);font-size:11.5px;color:var(--cyan);letter-spacing:0.12em;}
+  .label-line{flex:1;height:1px;background:var(--line);}
+  h2.section-title{font-family:var(--display);font-size:clamp(30px,4vw,50px);text-transform:uppercase;line-height:1.05;letter-spacing:-0.01em;}
+  .section-title .cyan{color:var(--cyan);}
+  .section-desc{margin-top:22px;font-size:16.5px;line-height:1.7;color:rgba(246,244,238,0.68);max-width:640px;}
+
+  /* ---------- ECOSYSTEM (overview) ---------- */
+  .lab-overview{border-bottom:1px solid var(--line);}
+  .lab-overview .section-desc{max-width:720px;font-size:17px;}
+  .lab-stats{margin-top:64px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .lab-stat{padding:36px 24px;text-align:center;border-right:1px solid var(--line);transition:background .3s ease;}
+  .lab-stat:last-child{border-right:none;}
+  .lab-stat:hover{background:rgba(255,122,60,0.06);}
+  .lab-stat .num{font-family:var(--display);font-size:clamp(28px,3vw,38px);color:var(--cyan);line-height:1;}
+  .lab-stat .lbl{margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(246,244,238,0.55);}
+  @media(max-width:800px){.lab-stats{grid-template-columns:repeat(2,1fr);}.lab-stat{border-bottom:1px solid var(--line);}}
+
+  /* ---------- STORY (timeline) ---------- */
+  .story{background:var(--ink-2);border-bottom:1px solid var(--line);}
+  .timeline{margin-top:64px;position:relative;max-width:760px;}
+  .timeline::before{content:'';position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line);}
+  .timeline-item{position:relative;padding-left:44px;margin-bottom:52px;}
+  .timeline-item:last-child{margin-bottom:0;}
+  .timeline-dot{position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px rgba(255,122,60,0.15);}
+  .timeline-tag{font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;display:block;}
+  .timeline-item p{font-size:15px;line-height:1.7;color:rgba(246,244,238,0.68);max-width:640px;}
+  .timeline-item p strong{color:var(--paper);font-weight:600;}
+  .about-grid{margin-top:58px;display:grid;grid-template-columns:1fr 1fr;gap:50px;}
+  .about-col h3{font-family:var(--body);font-weight:700;font-size:18.5px;margin-bottom:14px;}
+  .about-col p{font-size:15px;line-height:1.75;color:rgba(246,244,238,0.65);margin-bottom:10px;}
+  @media(max-width:800px){.about-grid{grid-template-columns:1fr;}}
+
+  .quote-strip{margin-top:66px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:42px 0;}
+  .quote-strip p{font-family:var(--display);font-size:clamp(19px,2.6vw,30px);text-transform:uppercase;line-height:1.2;color:var(--cyan);}
+
+  .specs{margin-top:60px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);}
+  .spec-cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 22px;transition:background .3s ease;}
+  .spec-cell:hover{background:rgba(255,122,60,0.05);}
+  .spec-cell .k{font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px;}
+  .spec-cell .v{font-size:14px;line-height:1.6;color:rgba(246,244,238,0.82);}
+  @media(max-width:900px){.specs{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.specs{grid-template-columns:1fr;}}
+
+  /* ---------- PHASES (levels) ---------- */
+  .levels{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .level-track{margin-top:64px;display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);}
+  .level-row{background:var(--ink-2);display:grid;grid-template-columns:70px 1fr 1.7fr auto;gap:28px;align-items:center;padding:30px 30px;transition:background .3s ease, transform .3s ease, padding-left .3s ease;position:relative;}
+  .level-row:hover{background:rgba(255,122,60,0.06);transform:translateX(6px);padding-left:34px;}
+  .level-row .level-name{transition:color .3s ease;}
+  .level-row:hover .level-name{color:var(--cyan);}
+  .level-idx{font-family:var(--mono);font-size:12px;color:rgba(246,244,238,0.35);}
+  .level-name-wrap{display:flex;flex-direction:column;gap:4px;}
+  .level-tag{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);}
+  .level-name{font-family:var(--display);font-size:clamp(18px,2vw,25px);text-transform:uppercase;letter-spacing:-0.01em;}
+  .level-desc{font-size:14px;line-height:1.6;color:rgba(246,244,238,0.62);max-width:460px;}
+  .level-focus{font-family:var(--mono);font-size:11px;color:var(--amber);text-align:right;white-space:nowrap;}
+  @media(max-width:800px){.level-row{grid-template-columns:1fr;gap:10px;padding:26px 22px;}.level-idx{display:none;}.level-focus{text-align:left;}}
+
+  .delivs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1px;}
+  .deliv{background:var(--ink-2);padding:26px 26px;}
+  .deliv-title{font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px;}
+  .deliv-list{display:flex;flex-direction:column;gap:8px;}
+  .deliv-list li{font-size:13px;line-height:1.5;color:rgba(246,244,238,0.72);padding-left:18px;position:relative;}
+  .deliv-list li::before{content:'✓';position:absolute;left:0;top:0;color:var(--amber);}
+  @media(max-width:800px){.delivs{grid-template-columns:1fr;}}
+
+  /* ---------- PRICING / COHORTS (paths) ---------- */
+  .paths{border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .path-cards{margin-top:60px;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .path-card{background:var(--ink);padding:42px 32px 38px;display:flex;flex-direction:column;transition:background .3s ease, transform .3s ease;}
+  .path-card:hover{background:var(--ink-2);transform:translateY(-4px);}
+  .path-tag{font-family:var(--mono);font-size:10.5px;color:var(--cyan);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;}
+  .path-card h3{font-family:var(--display);font-size:24px;text-transform:uppercase;line-height:1.08;margin-bottom:8px;}
+  .path-card .format{font-family:var(--mono);font-size:12px;color:rgba(246,244,238,0.5);margin-bottom:26px;}
+  .path-table{width:100%;border-collapse:collapse;margin-bottom:24px;}
+  .path-table th{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:0.06em;color:rgba(246,244,238,0.4);text-align:left;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:400;}
+  .path-table td{font-family:var(--mono);font-size:12.5px;padding:9px 4px;border-bottom:1px solid var(--line-soft);color:rgba(246,244,238,0.82);}
+  .path-table td:last-child{color:var(--amber);text-align:right;}
+  .path-card .recommended{margin-top:auto;padding-top:18px;border-top:1px dashed var(--line);}
+  .path-card .recommended .rk{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;color:var(--cyan);letter-spacing:0.08em;margin-bottom:8px;}
+  .path-card .recommended p{font-size:13px;line-height:1.6;color:rgba(246,244,238,0.6);}
+  @media(max-width:800px){.path-cards{grid-template-columns:1fr;}}
+
+  .steps-row{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .step-c{background:var(--ink-2);padding:26px 24px;}
+  .step-num{font-family:var(--display);font-size:34px;color:rgba(255,122,60,0.18);line-height:1;margin-bottom:6px;}
+  .step-title{font-family:var(--body);font-weight:700;font-size:14.5px;color:var(--paper);margin-bottom:8px;}
+  .step-body{font-size:13px;line-height:1.6;color:rgba(246,244,238,0.62);}
+  @media(max-width:800px){.steps-row{grid-template-columns:1fr;}}
+
+  /* ---------- METHODOLOGY (curriculum accordion) ---------- */
+  .curr-list{margin-top:60px;border-top:1px solid var(--line);}
+  .curr-item{border-bottom:1px solid var(--line);position:relative;overflow:hidden;}
+  .curr-item-bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);transform:scaleY(0);transform-origin:top;transition:transform .4s ease;}
+  .curr-item.open .curr-item-bar{transform:scaleY(1);}
+  .curr-head{display:flex;align-items:center;gap:28px;padding:28px 8px;cursor:pointer;background:none;border:none;width:100%;text-align:left;color:inherit;transition:padding-left .3s ease;}
+  .curr-item.open .curr-head{padding-left:26px;}
+  .curr-head:hover{padding-left:14px;}
+  .curr-item.open .curr-head:hover{padding-left:26px;}
+  .curr-num{font-family:var(--mono);font-size:15px;color:rgba(246,244,238,0.3);width:34px;flex-shrink:0;transition:color .3s ease;}
+  .curr-item.open .curr-num{color:var(--cyan);}
+  .curr-head h4{font-family:var(--display);font-size:clamp(16px,2vw,21px);text-transform:uppercase;letter-spacing:-0.005em;flex:1;}
+  .curr-count{font-family:var(--mono);font-size:11px;color:rgba(246,244,238,0.35);white-space:nowrap;}
+  .curr-plus{font-family:var(--mono);font-size:20px;color:var(--cyan);width:20px;text-align:center;flex-shrink:0;transition:transform .35s ease;}
+  .curr-item.open .curr-plus{transform:rotate(45deg);}
+  .curr-body{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+  .curr-body-inner{padding:2px 8px 32px 62px;}
+  .curr-topics{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;}
+  .curr-topics li{font-size:14px;line-height:1.55;color:rgba(246,244,238,0.68);padding-left:18px;position:relative;}
+  .curr-topics li::before{content:'▸';position:absolute;left:0;top:0;color:var(--cyan);}
+  @media(max-width:700px){.curr-head{gap:16px;}.curr-count{display:none;}.curr-body-inner{padding-left:50px;}.curr-topics{grid-template-columns:1fr;}}
+
+  /* ---------- DIFFERENCE (equipment chips) ---------- */
+  .equip-flex{margin-top:46px;display:flex;gap:12px;flex-wrap:wrap;}
+  .equip-chip{font-family:var(--mono);font-size:12.5px;padding:13px 20px;border:1px solid var(--line);border-radius:100px;color:rgba(246,244,238,0.85);display:flex;align-items:center;gap:10px;transition:border-color .25s ease, transform .25s ease, background .25s ease;}
+  .equip-chip:hover{border-color:var(--cyan);transform:translateY(-3px);background:rgba(255,122,60,0.08);}
+  .equip-chip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--amber);}
+
+  /* ---------- WHO IT'S FOR (audience) ---------- */
+  .audience{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .audience-grid{margin-top:54px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px;}
+  .audience-col h4{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--cyan);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .audience-col li{font-size:14px;line-height:1.6;color:rgba(246,244,238,0.72);margin-bottom:13px;padding-left:22px;position:relative;}
+  .audience-col li::before{content:'✓';position:absolute;left:0;top:0;color:var(--amber);font-size:12.5px;}
+  @media(max-width:900px){.audience-grid{grid-template-columns:1fr;gap:36px;}}
+
+  /* ---------- REACH & NUMBERS (stats strip, cyan) ---------- */
+  .feedback{background:var(--cyan);color:var(--ink);}
+  .feedback h2.section-title{color:var(--ink);}
+  .feedback .label-num{color:rgba(13,15,16,0.65);}
+  .feedback .label-line{background:rgba(13,15,16,0.2);}
+  .fb-grid{margin-top:54px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(13,15,16,0.15);border:1px solid rgba(13,15,16,0.15);border-radius:12px;overflow:hidden;}
+  .fb-card{background:rgba(13,15,16,0.06);padding:30px 28px;display:flex;flex-direction:column;transition:background .3s ease;}
+  .fb-card:hover{background:rgba(13,15,16,0.11);}
+  .fb-num{font-family:var(--display);font-size:clamp(30px,3.6vw,44px);line-height:1;margin-bottom:10px;}
+  .fb-lbl{font-size:13.5px;line-height:1.5;color:rgba(13,15,16,0.75);}
+  @media(max-width:800px){.fb-grid{grid-template-columns:1fr;}}
+  .loc-strip{margin-top:20px;display:flex;gap:24px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:rgba(13,15,16,0.7);}
+  .loc-strip span::before{content:'— ';font-weight:700;}
+
+  /* ---------- ARTIST GUIDE (checklist) ---------- */
+  .tips-grid{margin-top:54px;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);}
+  .tip-c{background:var(--ink-2);padding:24px 26px;display:flex;gap:16px;align-items:flex-start;}
+  .tip-n{font-family:var(--display);font-size:26px;color:rgba(255,122,60,0.25);flex-shrink:0;line-height:1;}
+  .tip-title{font-family:var(--body);font-weight:700;font-size:14px;margin-bottom:6px;}
+  .tip-body{font-size:13px;line-height:1.6;color:rgba(246,244,238,0.6);}
+  @media(max-width:800px){.tips-grid{grid-template-columns:1fr;}}
+
+  /* ---------- FAQ ---------- */
+  .faq{max-width:900px;}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{padding:24px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:20px;background:none;border:none;width:100%;text-align:left;color:inherit;}
+  .faq-q h4{font-family:var(--body);font-weight:600;font-size:16px;}
+  .faq-icon{font-family:var(--mono);font-size:14px;color:var(--cyan);flex-shrink:0;transition:transform .3s ease;}
+  .faq-item.open .faq-icon{transform:rotate(180deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+  .faq-a-inner{padding-bottom:24px;font-size:14px;line-height:1.7;color:rgba(246,244,238,0.62);max-width:680px;}
+
+  /* ---------- BOOKING CTA ---------- */
+  .booking{padding:150px 0;text-align:center;background:radial-gradient(ellipse 800px 460px at 50% 100%, rgba(255,122,60,0.16), transparent 65%),var(--ink);border-top:1px solid var(--line);}
+  .booking h2{font-family:var(--display);font-size:clamp(32px,5.2vw,60px);text-transform:uppercase;line-height:1.05;max-width:820px;margin:0 auto;}
+  .booking h2 .cyan{color:var(--cyan);}
+  .booking p{margin:22px auto 40px;font-size:16.5px;color:rgba(246,244,238,0.62);max-width:480px;}
+  .booking-open-btn{font-family:var(--mono);font-size:13.5px;letter-spacing:0.06em;text-transform:uppercase;padding:20px 40px;background:var(--cyan);color:var(--ink);border:none;border-radius:2px;transition:transform .2s ease, box-shadow .2s ease; font-weight:600;}
+  .booking-open-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(255,122,60,0.5);}
+  .booking-note{margin-top:24px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(246,244,238,0.4);}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line);padding:70px 0 40px;background:var(--ink);}
+  .footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;}
+  .footer-col .fk{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--cyan);margin-bottom:14px;}
+  .footer-col .fv{font-size:13.5px;line-height:1.8;color:rgba(246,244,238,0.68);}
+  .footer-col .fv a:hover{color:var(--cyan);}
+  .footer-bottom{margin-top:60px;padding-top:24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:rgba(246,244,238,0.38);flex-wrap:wrap;gap:10px;}
+  @media(max-width:800px){.footer-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.footer-grid{grid-template-columns:1fr;}}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(9,10,11,0.86);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s ease;}
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal-box{background:var(--ink-2);border:1px solid var(--line);border-radius:10px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;padding:44px;position:relative;transform:translateY(16px) scale(0.98);transition:transform .3s ease;}
+  .modal-overlay.open .modal-box{transform:translateY(0) scale(1);}
+  .modal-close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--paper);font-size:22px;line-height:1;opacity:0.6;transition:opacity .2s;}
+  .modal-close:hover{opacity:1;}
+  .modal-eyebrow{font-family:var(--mono);font-size:11px;color:var(--cyan);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:12px;}
+  .modal-box h3{font-family:var(--display);font-size:26px;text-transform:uppercase;line-height:1.1;margin-bottom:10px;}
+  .modal-box > p.modal-sub{font-size:14px;color:rgba(246,244,238,0.6);line-height:1.6;margin-bottom:26px;}
+
+  /* step pills */
+  .f-steps{display:flex;align-items:center;margin-bottom:30px;}
+  .f-step{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(246,244,238,0.35);}
+  .f-step-n{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:rgba(246,244,238,0.4);flex-shrink:0;transition:all .25s;}
+  .f-step.active .f-step-n{border-color:var(--cyan);color:var(--cyan);}
+  .f-step.active{color:var(--paper);}
+  .f-step.done .f-step-n{background:var(--cyan);border-color:var(--cyan);color:var(--ink);}
+  .f-line{flex:1;height:1px;background:var(--line);margin:0 8px;}
+
+  .f-sec{display:none;}
+  .f-sec.on{display:block;}
+  .f-sec-title{font-family:var(--body);font-weight:700;font-size:15px;margin-bottom:18px;color:var(--paper);}
+  .fg2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .fld{margin-bottom:16px;display:flex;flex-direction:column;gap:8px;}
+  .fld label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:rgba(246,244,238,0.55);}
+  .fld label .req{color:var(--cyan);}
+  .fld input, .fld textarea, .fld select{
+    background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:13px 14px;color:var(--paper);
+    font-family:var(--body);font-size:14.5px;transition:border-color .2s;
+  }
+  .fld select{color:var(--paper);}
+  .fld select option{background:var(--ink-2);}
+  .fld input:focus, .fld textarea:focus, .fld select:focus{outline:none;border-color:var(--cyan);}
+  .fld textarea{resize:vertical;min-height:80px;font-family:var(--body);}
+
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .opts.c3{grid-template-columns:1fr 1fr 1fr;}
+  .opt{display:flex;align-items:center;gap:9px;padding:11px 13px;background:var(--ink);border:1px solid var(--line);border-radius:5px;cursor:pointer;transition:all .2s;font-size:13px;color:rgba(246,244,238,0.68);}
+  .opt:hover{border-color:rgba(246,244,238,0.3);}
+  .opt.sel{border-color:var(--cyan);background:rgba(255,122,60,0.08);color:var(--paper);}
+  .opt-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(246,244,238,0.3);flex-shrink:0;transition:all .2s;}
+  .opt.sel .opt-dot{border-color:var(--cyan);background:var(--cyan);}
+  .opt-sq{width:14px;height:14px;border-radius:3px;border:2px solid rgba(246,244,238,0.3);flex-shrink:0;transition:all .2s;}
+  .opt.sel .opt-sq{border-color:var(--amber);background:var(--amber);}
+
+  .scale-wrap{margin-bottom:14px;}
+  .scale-labels{display:flex;justify-content:space-between;font-size:10px;color:rgba(246,244,238,0.4);margin-bottom:6px;}
+  .scale-btns{display:flex;gap:6px;}
+  .sc-btn{flex:1;height:34px;border:1px solid var(--line);border-radius:4px;background:var(--ink);color:rgba(246,244,238,0.5);font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}
+  .sc-btn:hover{border-color:rgba(246,244,238,0.4);}
+  .sc-btn.on{border-color:var(--cyan);background:rgba(255,122,60,0.1);color:var(--cyan);}
+
+  .f-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;}
+  .f-nav-info{font-family:var(--mono);font-size:11px;color:rgba(246,244,238,0.35);letter-spacing:0.06em;}
+  .btn-b{background:none;border:1px solid var(--line);color:rgba(246,244,238,0.6);font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;padding:12px 20px;border-radius:4px;cursor:pointer;transition:all .2s;}
+  .btn-b:hover{border-color:var(--paper);color:var(--paper);}
+  .btn-n{background:var(--paper);border:none;color:var(--ink);font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;padding:13px 24px;border-radius:4px;cursor:pointer;transition:all .2s;}
+  .btn-n:hover{background:var(--cyan);}
+  .btn-s{background:var(--cyan);border:none;color:var(--ink);font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;padding:13px 24px;border-radius:4px;cursor:pointer;transition:all .2s;font-weight:700;}
+  .btn-s:hover{background:var(--amber);}
+
+  .form-note-box{background:rgba(255,122,60,0.05);border:1px solid rgba(255,122,60,0.18);border-radius:6px;padding:14px;margin-top:4px;font-size:12px;line-height:1.7;color:rgba(246,244,238,0.6);}
+  .form-note-box strong{color:var(--paper);}
+
+  .f-success{display:none;text-align:center;padding:16px 0;}
+  .f-success.on{display:block;}
+  .suc-icon{font-size:44px;margin-bottom:14px;color:var(--cyan);}
+  .suc-title{font-family:var(--display);font-size:26px;text-transform:uppercase;color:var(--paper);margin-bottom:9px;}
+  .suc-body{font-size:14px;color:rgba(246,244,238,0.65);line-height:1.7;margin-bottom:22px;}
+  .suc-contacts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .suc-c{background:var(--ink);border:1px solid var(--line);border-radius:5px;padding:11px 18px;font-size:12px;color:rgba(246,244,238,0.7);}
+  .suc-c strong{display:block;color:var(--cyan);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;}
+
+  @media(max-width:520px){.fg2{grid-template-columns:1fr;}.modal-box{padding:30px 24px;}.opts.c3{grid-template-columns:1fr 1fr;}.f-step span{display:none;}}
+
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media(prefers-reduced-motion: reduce){
+    .vinyl-disc{animation:none;}
+    .reveal{transition:none;opacity:1;transform:none;}
+    .vinyl-tilt, .level-row, .path-card, .equip-chip, .fb-card{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+<nav id="mainNav">
+  <a href="#top" class="nav-mark">EURO MGT<span class="dot">.</span></a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#phases">Phases</a>
+    <a href="#cohorts">Cohorts</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#team">Team</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button class="nav-cta" onclick="openModal()">Apply now</button>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">DJ Euro Management — A Project by Pomadex Productions</div>
+      <h1 class="hero-title">DJ Euro<br><span class="accent">Management</span></h1>
+      <p class="hero-sub">Management is the bridge between the artist and the market. A 3-month career mentorship program, individual and private, for selected electronic DJs who are ready to turn talent into a structured career — across Europe.</p>
+      <div class="hero-cta-row">
+        <a href="javascript:void(0)" class="btn btn-solid" onclick="openModal()">Apply now</a>
+        <a href="#cohorts" class="btn btn-ghost">See pricing</a>
+      </div>
+      <div class="hero-locs">
+        <span>Dublin, Ireland</span>
+        <span>Lisbon, Portugal</span>
+        <span>Santa Catarina, Brazil</span>
+      </div>
+    </div>
+
+    <div class="vinyl-stage" aria-hidden="true">
+      <div class="vinyl-tilt">
+        <div class="vinyl-disc">
+          <div class="vinyl-label"><span>EURO MGT</span><span class="sub">POMADEX</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">01 — About</span><div class="label-line"></div></div>
+    <h2 class="section-title">The invitation to go <span class="cyan">professional</span></h2>
+    <div class="about-grid">
+      <div class="about-col">
+        <h3>A personal, non-transferable invitation</h3>
+        <p>You're receiving this invitation because you were selected among hundreds of artists that DJ LAB chose to follow closely. It's an opportunity created for those ready to turn their journey as a DJ into a structured career, aligned with the professional music market.</p>
+        <p>We believe you have not only talent, but the potential to build a meaningful career — because a career goes beyond the music: it involves vision, attitude, image, and purpose.</p>
+      </div>
+      <div class="about-col">
+        <h3>Purpose and mission</h3>
+        <p>A strategic mentorship created by DJ LAB and Pomadex Productions for DJs ready to professionalize their projects — built on more than 20 years of experience in creative direction and artistic development.</p>
+        <p>We help artists strengthen identity, positioning, and long-term vision, turning potential into a professional, sustainable career through real direction, strategy, and artistic development.</p>
+      </div>
+    </div>
+
+    <div class="quote-strip">
+      <p>A career goes beyond the music — it involves vision, attitude, image, and purpose.</p>
+    </div>
+
+    <div class="specs">
+      <div class="spec-cell"><div class="k">Format</div><div class="v">Individual<br>1:1, private and personalized</div></div>
+      <div class="spec-cell"><div class="k">Duration</div><div class="v">3 months<br>3 stages, 1 per month</div></div>
+      <div class="spec-cell"><div class="k">Meetings</div><div class="v">9 in total<br>3 per phase, every 10 days</div></div>
+      <div class="spec-cell"><div class="k">Spots</div><div class="v">10 DJs per cohort<br>2 cohorts per year</div></div>
+      <div class="spec-cell"><div class="k">Sessions</div><div class="v">Online, in person<br>or hybrid</div></div>
+      <div class="spec-cell"><div class="k">Locations</div><div class="v">Dublin, Ireland<br>Lisbon, Portugal<br>Santa Catarina, Brazil</div></div>
+      <div class="spec-cell"><div class="k">Languages</div><div class="v">English<br>Portuguese</div></div>
+      <div class="spec-cell"><div class="k">Management</div><div class="v">DJ LAB Pomadex<br>Dublin</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHASES ============ -->
+<section id="phases" class="levels">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">02 — The Journey</span><div class="label-line"></div></div>
+    <h2 class="section-title">Three phases, <span class="cyan">one plan</span></h2>
+    <p class="section-desc">Every artist moves through the same strategic arc — from defining who you are to building real market opportunities. One phase per month, with clear deliverables at every stage.</p>
+
+    <div class="level-track">
+      <div class="level-row">
+        <div class="level-idx">01</div>
+        <div class="level-name-wrap">
+          <span class="level-tag">Phase 1 — Knowledge</span>
+          <span class="level-name">Who you are</span>
+        </div>
+        <p class="level-desc">Identity and direction: artist name, biography, SWOT analysis of the project, musical style, market positioning, and goals for the first year.</p>
+        <div class="level-focus">Identity · Direction · Positioning</div>
+      </div>
+      <div class="level-row">
+        <div class="level-idx">02</div>
+        <div class="level-name-wrap">
+          <span class="level-tag">Phase 2 — Production</span>
+          <span class="level-name">How you present yourself</span>
+        </div>
+        <p class="level-desc">Recording and production of the DJ set, professional photo session, logo and visual identity, social media organization, and building the Press Kit (EPK).</p>
+        <div class="level-focus">Materials · Visual Identity · EPK</div>
+      </div>
+      <div class="level-row">
+        <div class="level-idx">03</div>
+        <div class="level-name-wrap">
+          <span class="level-tag">Phase 3 — Networking</span>
+          <span class="level-name">How you create opportunities</span>
+        </div>
+        <p class="level-desc">Gig strategy, professional email, contact base in Ireland, opportunity radar, and a real action plan for communication and follow-up.</p>
+        <div class="level-focus">Contacts · Opportunities · Strategy</div>
+      </div>
+    </div>
+
+    <div class="delivs">
+      <div class="deliv">
+        <div class="deliv-title">Identity and direction</div>
+        <ul class="deliv-list">
+          <li>Defined artistic proposal</li>
+          <li>Structured artistic identity</li>
+          <li>Clear goals for 12 months</li>
+          <li>Strategic development plan</li>
+        </ul>
+      </div>
+      <div class="deliv">
+        <div class="deliv-title">Professional presence</div>
+        <ul class="deliv-list">
+          <li>Professional biography</li>
+          <li>Logo and visual identity</li>
+          <li>Structured Press Kit (EPK)</li>
+          <li>Promotional photography</li>
+          <li>Organized social media</li>
+        </ul>
+      </div>
+      <div class="deliv">
+        <div class="deliv-title">Market structure</div>
+        <ul class="deliv-list">
+          <li>Strategic contact base</li>
+          <li>Organized networking system</li>
+          <li>Professional email</li>
+          <li>Opportunity radar</li>
+          <li>Growth strategy</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:28px;font-family:var(--mono);font-size:12px;color:rgba(246,244,238,0.38);">By the end: a full strategic plan for the next 12 months of your career.</p>
+  </div>
+</section>
+
+<!-- ============ COHORTS / PRICING ============ -->
+<section id="cohorts" class="paths">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">03 — Investment</span><div class="label-line"></div></div>
+    <h2 class="section-title">Cohorts &amp; <span class="cyan">payment</span></h2>
+    <p class="section-desc">Two cohorts per year, 10 spots each. Choose the payment format that best fits your moment.</p>
+
+    <div class="path-cards">
+      <div class="path-card">
+        <div class="path-tag">Cohort 01</div>
+        <h3>July · August · September</h3>
+        <div class="format">3 months · 3 phases · 9 meetings</div>
+        <table class="path-table">
+          <tr><th>Format</th><th>Terms</th><th>Price</th></tr>
+          <tr><td>Upfront</td><td>Single payment</td><td>€500</td></tr>
+          <tr><td>Installments</td><td>2× €300</td><td>€600</td></tr>
+        </table>
+        <div class="recommended">
+          <div class="rk">Details</div>
+          <p>The upfront option includes a €100 discount. Installments split into a €300 deposit + €300 in 30 days. The contract covers the full 3 months of work.</p>
+        </div>
+      </div>
+
+      <div class="path-card">
+        <div class="path-tag">Cohort 02</div>
+        <h3>October · November · December</h3>
+        <div class="format">3 months · 3 phases · 9 meetings</div>
+        <table class="path-table">
+          <tr><th>Format</th><th>Terms</th><th>Price</th></tr>
+          <tr><td>Upfront</td><td>Single payment</td><td>€600</td></tr>
+          <tr><td>Installments</td><td>2× €350</td><td>€700</td></tr>
+        </table>
+        <div class="recommended">
+          <div class="rk">Details</div>
+          <p>The upfront option includes a €100 discount. Installments split into a €300 deposit + €300 in 30 days. The contract covers the full 3 months of work.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps-row">
+      <div class="step-c">
+        <div class="step-num">01</div>
+        <div class="step-title">Online pre-briefing</div>
+        <div class="step-body">Fill out the form with your artistic information — this gives us an initial view of your project before the first contact.</div>
+      </div>
+      <div class="step-c">
+        <div class="step-num">02</div>
+        <div class="step-title">Confirmation and contract</div>
+        <div class="step-body">We review your profile and reach out via WhatsApp to confirm your spot, send the contract, and finalize payment.</div>
+      </div>
+      <div class="step-c">
+        <div class="step-num">03</div>
+        <div class="step-title">Formalization and kickoff</div>
+        <div class="step-body">Once the contract is signed and payment confirmed, we immediately schedule the Phase 1 kickoff meeting.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHODOLOGY ============ -->
+<section id="methodology">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">04 — Methodology</span><div class="label-line"></div></div>
+    <h2 class="section-title">How we <span class="cyan">work</span></h2>
+    <p class="section-desc">A project executed with time, respecting the artist's real pace — close direction on every decision, without overload.</p>
+
+    <div class="curr-list">
+      <div class="curr-item open">
+        <div class="curr-item-bar"></div>
+        <button class="curr-head" onclick="toggleCurr(this)">
+          <span class="curr-num">01</span>
+          <h4>Format and duration</h4>
+          <span class="curr-count">4 points</span>
+          <span class="curr-plus">+</span>
+        </button>
+        <div class="curr-body">
+          <div class="curr-body-inner">
+            <ul class="curr-topics">
+              <li>A complete 3-month program</li>
+              <li>3 stages — 1 stage per month</li>
+              <li>Individual (1:1), private and personalized format</li>
+              <li>Strategic plan divided into 3 practical phases</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="curr-item">
+        <div class="curr-item-bar"></div>
+        <button class="curr-head" onclick="toggleCurr(this)">
+          <span class="curr-num">02</span>
+          <h4>Meetings — 9 in total</h4>
+          <span class="curr-count">4 points</span>
+          <span class="curr-plus">+</span>
+        </button>
+        <div class="curr-body">
+          <div class="curr-body-inner">
+            <ul class="curr-topics">
+              <li>3 meetings per phase, 1h each, every 10 days</li>
+              <li>1 kickoff meeting, 1 midpoint, 1 phase closing meeting</li>
+              <li>Online or in person, depending on each artist</li>
+              <li>Every session is a strategic meeting — not just a lesson</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="curr-item">
+        <div class="curr-item-bar"></div>
+        <button class="curr-head" onclick="toggleCurr(this)">
+          <span class="curr-num">03</span>
+          <h4>Reports &amp; documentation</h4>
+          <span class="curr-count">3 points</span>
+          <span class="curr-plus">+</span>
+        </button>
+        <div class="curr-body">
+          <div class="curr-body-inner">
+            <ul class="curr-topics">
+              <li>3 research forms about the DJ — 1 per phase</li>
+              <li>3 strategic closing reports in PDF</li>
+              <li>1 final strategic plan for the next 12 months of your career</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="curr-item">
+        <div class="curr-item-bar"></div>
+        <button class="curr-head" onclick="toggleCurr(this)">
+          <span class="curr-num">04</span>
+          <h4>Organization &amp; management</h4>
+          <span class="curr-count">2 points</span>
+          <span class="curr-plus">+</span>
+        </button>
+        <div class="curr-body">
+          <div class="curr-body-inner">
+            <ul class="curr-topics">
+              <li>Collaborative online dashboard + shared Drive folder</li>
+              <li>Each phase is built on the information worked through in every meeting, with practical tasks between sessions</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:44px;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--cyan);">Our difference</p>
+    <div class="equip-flex">
+      <div class="equip-chip">Real time, no pressure on the artist</div>
+      <div class="equip-chip">Personalization at every stage</div>
+      <div class="equip-chip">Clear deliverables per phase, no overload</div>
+      <div class="equip-chip">Realistic, strategic pace</div>
+      <div class="equip-chip">Phase-by-phase evolution to project completion</div>
+      <div class="equip-chip">Close support on every artistic decision</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHO IT'S FOR ============ -->
+<section class="audience">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">05 — Who It's For</span><div class="label-line"></div></div>
+    <h2 class="section-title">Built for <span class="cyan">DJs ready for the next step</span></h2>
+
+    <div class="audience-grid">
+      <div class="audience-col">
+        <h4>Ideal profile</h4>
+        <ul>
+          <li>Electronic DJs already performing or just starting out</li>
+          <li>Artists who want to professionalize their identity and presence</li>
+          <li>DJs transitioning into the European market</li>
+          <li>Anyone with talent who's missing direction and strategy</li>
+        </ul>
+      </div>
+      <div class="audience-col">
+        <h4>You're ready if</h4>
+        <ul>
+          <li>You treat DJing as a career, not just a hobby</li>
+          <li>You're available for 9 meetings over 3 months</li>
+          <li>You're willing to complete tasks between sessions</li>
+          <li>You want to build a solid foundation before accelerating</li>
+        </ul>
+      </div>
+      <div class="audience-col">
+        <h4>What you'll take away</h4>
+        <ul>
+          <li>Clarity about who you are as an artist</li>
+          <li>A professional artistic identity</li>
+          <li>A networking structure and market relationships</li>
+          <li>A strategic plan for the next 12 months</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REACH & NUMBERS ============ -->
+<section class="feedback">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">06 — Reach</span><div class="label-line"></div></div>
+    <h2 class="section-title">Connected to the world</h2>
+    <div class="fb-grid">
+      <div class="fb-card"><div class="fb-num">+150</div><div class="fb-lbl">Students taught online since 2019</div></div>
+      <div class="fb-card"><div class="fb-num">+50</div><div class="fb-lbl">Artists coached in person over 5 years</div></div>
+      <div class="fb-card"><div class="fb-num">+300</div><div class="fb-lbl">Student tracks finished over 5 years</div></div>
+      <div class="fb-card"><div class="fb-num">+5,000</div><div class="fb-lbl">Hours of private lessons across Brazil and Europe</div></div>
+      <div class="fb-card"><div class="fb-num">8</div><div class="fb-lbl">Years working with artists in Brazil and Europe</div></div>
+      <div class="fb-card"><div class="fb-num">3</div><div class="fb-lbl">Countries where we operate in person</div></div>
+    </div>
+    <div class="loc-strip">
+      <span>Dublin, Ireland</span>
+      <span>Lisbon, Portugal</span>
+      <span>Santa Catarina, Brazil</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARTIST GUIDE ============ -->
+<section id="guide">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">07 — Artist Guide</span><div class="label-line"></div></div>
+    <h2 class="section-title">How to make the <span class="cyan">most of it</span></h2>
+    <p class="section-desc">DJ EURO MANAGEMENT was built to create solid foundations. The more you invest in these 3 months, the greater the opportunities in the months that follow.</p>
+
+    <div class="tips-grid">
+      <div class="tip-c"><div class="tip-n">01</div><div><div class="tip-title">Treat it as a career, not a hobby</div><div class="tip-body">Treat every session as a strategic meeting. Come prepared, complete your tasks, and take an active role in your project's decisions.</div></div></div>
+      <div class="tip-c"><div class="tip-n">02</div><div><div class="tip-title">Be transparent about doubts and challenges</div><div class="tip-body">No project moves forward without adjustments. Share blocks and insecurities — the clearer the challenges, the more precise the direction.</div></div></div>
+      <div class="tip-c"><div class="tip-n">03</div><div><div class="tip-title">Set aside time to execute</div><div class="tip-body">Sessions point the way, but the real progress happens between meetings. Build a weekly routine to work through your tasks.</div></div></div>
+      <div class="tip-c"><div class="tip-n">04</div><div><div class="tip-title">Keep your materials organized</div><div class="tip-body">Use the program's tools to store references, documents, and content. A professional career demands professional organization.</div></div></div>
+      <div class="tip-c"><div class="tip-n">05</div><div><div class="tip-title">Document your progress along the way</div><div class="tip-body">Save photos, videos, presentations, and milestones throughout the process — this material will be used in your project's communications.</div></div></div>
+      <div class="tip-c"><div class="tip-n">06</div><div><div class="tip-title">Test everything in the real world</div><div class="tip-body">Publish content, share sets, send out presentation materials, and start conversations with industry professionals.</div></div></div>
+      <div class="tip-c"><div class="tip-n">07</div><div><div class="tip-title">Use mentoring sessions strategically</div><div class="tip-body">Bring updates, questions, and real situations to every meeting — moments to review results and correct course.</div></div></div>
+      <div class="tip-c"><div class="tip-n">08</div><div><div class="tip-title">Trust the process</div><div class="tip-body">The program was built to create solid foundations. The more you commit, the greater the opportunities in the months ahead.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">08 — FAQ</span><div class="label-line"></div></div>
+    <h2 class="section-title">Common <span class="cyan">questions</span></h2>
+
+    <div class="faq" style="margin-top:48px;">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><h4>How does the application process work?</h4><span class="faq-icon">▾</span></button>
+        <div class="faq-a"><div class="faq-a-inner">You fill out the online pre-briefing form. We review your profile and reach out via WhatsApp within 48 hours to confirm your spot, send the contract, and finalize payment. Once everything is formalized, we schedule the Phase 1 kickoff meeting.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><h4>What are the payment options?</h4><span class="faq-icon">▾</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Upfront payment with a €100 discount, or 2 installments: a deposit plus a second payment in 30 days. Amounts vary by cohort — see the Cohorts &amp; Payment section above.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><h4>Are sessions online or in person?</h4><span class="faq-icon">▾</span></button>
+        <div class="faq-a"><div class="faq-a-inner">You choose: online, in person (Dublin), or hybrid. There are 9 meetings in total — 3 per phase — 1 hour each, every 10 days.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><h4>How many spots are there per cohort?</h4><span class="faq-icon">▾</span></button>
+        <div class="faq-a"><div class="faq-a-inner">10 DJs per cohort, 2 cohorts per year — Cohort 1 (July–September) and Cohort 2 (October–December). Spots are limited to keep the mentorship close and individual.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)"><h4>Can I join if I don't have stage experience yet?</h4><span class="faq-icon">▾</span></button>
+        <div class="faq-a"><div class="faq-a-inner">Yes. The program is for electronic DJs at different points in their careers — from those who haven't performed yet to those already playing clubs and festivals. What matters is being ready to treat the project as a career.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKING CTA ============ -->
+<section id="book" class="booking">
+  <div class="wrap reveal">
+    <h2>Ready for your <span class="cyan">journey?</span></h2>
+    <p>Spots limited to 10 DJs per cohort. Take the next step in your career as an electronic DJ — choose your cohort.</p>
+    <button class="booking-open-btn" onclick="openModal()">Apply now</button>
+    <div class="booking-note">Pre-briefing form · Free · No commitment</div>
+  </div>
+</section>
+
+<!-- ============ ECOSYSTEM ============ -->
+<section id="team" class="lab-overview">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">Ecosystem</span><div class="label-line"></div></div>
+    <h2 class="section-title">One ecosystem. <span class="cyan">Four brands.</span></h2>
+    <p class="section-desc">DJ EURO MANAGEMENT is born inside the same ecosystem as DJ LAB and Pomadex Productions — where technique, artistic identity, and career vision move together, from the first setup to managing an international career.</p>
+
+    <div class="lab-stats">
+      <div class="lab-stat"><div class="num">PEMAX</div><div class="lbl">Teacher, DJ, music producer, creative director</div></div>
+      <div class="lab-stat"><div class="num">POMADEX</div><div class="lbl">Creative direction, artist management, development</div></div>
+      <div class="lab-stat"><div class="num">DJ LAB</div><div class="lbl">Production Lab · Management Lab · DJ school</div></div>
+      <div class="lab-stat"><div class="num">EURO MGT</div><div class="lbl">3-month program for selected DJs</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHO WE ARE ============ -->
+<section id="story" class="story">
+  <div class="wrap reveal">
+    <div class="label-row"><span class="label-num">Who We Are</span><div class="label-line"></div></div>
+    <h2 class="section-title">Who's working <span class="cyan">alongside you</span></h2>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <span class="timeline-tag">Teacher / Mentor</span>
+        <p><strong>Pedro Henrique Maximo</strong> — PEMAX / DJ MAX / Pomadex. DJ and music producer in Europe since 2017. Creative director, artist manager, audio engineer, and teacher of creative process in electronic music. He started his career in 2007 under the name DJ Max, exploring the first connections between sound and urban culture.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <span class="timeline-tag">Management and studio</span>
+        <p><strong>Pomadex Productions</strong> — a creative studio founded in 2024 in Ireland. It includes the record label S.O.T.S. Records and is a co-founder of Clube o Snare, focused on contemporary electronic music. It unites music, design, and artistic direction in a single ecosystem for committed artists.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <span class="timeline-tag">Today</span>
+        <p><strong>DJ EURO MANAGEMENT</strong> brings together more than 8 years of work with artists in Brazil and Europe into a 3-month career mentorship program — spots limited to 10 DJs per cohort, 2 cohorts per year.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer id="contact">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="fk">Direction</div>
+        <div class="fv">Pemax</div>
+        <div class="fk" style="margin-top:22px;">Management</div>
+        <div class="fv">DJ LAB Pomadex<br>Dublin, Ireland</div>
+      </div>
+      <div class="footer-col">
+        <div class="fk">Contact</div>
+        <div class="fv"><a href="https://wa.me/353834764932">+353 083 476 4932</a></div>
+        <div class="fk" style="margin-top:22px;">Email</div>
+        <div class="fv"><a href="mailto:pomadexproductions@gmail.com">pomadexproductions@gmail.com</a></div>
+      </div>
+      <div class="footer-col">
+        <div class="fk">Based in</div>
+        <div class="fv">Dublin, Ireland<br>Lisbon, Portugal<br>Santa Catarina, Brazil</div>
+        <div class="fk" style="margin-top:22px;">Languages</div>
+        <div class="fv">English<br>Portuguese</div>
+      </div>
+      <div class="footer-col">
+        <div class="fk">Projects</div>
+        <div class="fv">DJ Lesson by DJ LAB<br>DJ Euro Management<br>S.O.T.S. Records<br>Clube o Snare</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© Pomadex Productions 2026 — All rights reserved</span>
+      <span>DJ EURO MANAGEMENT™</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ BOOKING MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+
+    <div id="formWrap">
+      <div class="modal-eyebrow">DJ Euro Management · 2026</div>
+      <h3 id="modalTitle">Application form</h3>
+      <p class="modal-sub">Artist pre-briefing · Takes less than 5 minutes · Completely free</p>
+
+      <div class="f-steps" id="fSteps">
+        <div class="f-step active" id="fp1"><div class="f-step-n">1</div><span>Personal</span></div>
+        <div class="f-line"></div>
+        <div class="f-step" id="fp2"><div class="f-step-n">2</div><span>Artistic</span></div>
+        <div class="f-line"></div>
+        <div class="f-step" id="fp3"><div class="f-step-n">3</div><span>Market</span></div>
+        <div class="f-line"></div>
+        <div class="f-step" id="fp4"><div class="f-step-n">4</div><span>Enrollment</span></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="f-sec on" id="fs1">
+        <div class="f-sec-title">Personal details</div>
+        <div class="fg2">
+          <div class="fld"><label>Full name <span class="req">*</span></label><input type="text" id="v_nome" placeholder="Your full name"></div>
+          <div class="fld"><label>Artist name <span class="req">*</span></label><input type="text" id="v_arte" placeholder="How you're known in the market"></div>
+        </div>
+        <div class="fg2">
+          <div class="fld"><label>Email <span class="req">*</span></label><input type="email" id="v_email" placeholder="you@email.com"></div>
+          <div class="fld"><label>WhatsApp <span class="req">*</span></label><input type="tel" id="v_phone" placeholder="+353 / +55 / +351..."></div>
+        </div>
+        <div class="fg2">
+          <div class="fld"><label>Country <span class="req">*</span></label>
+            <select id="v_pais">
+              <option value="">Select your country</option>
+              <option>Ireland</option><option>Portugal</option><option>Brazil</option>
+              <option>Another European country</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fld"><label>City</label><input type="text" id="v_cidade" placeholder="Your current city"></div>
+        </div>
+        <div class="fld"><label>Instagram / Social media</label><input type="text" id="v_social" placeholder="@yourinstagram · links to your channels"></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="f-sec" id="fs2">
+        <div class="f-sec-title">Artistic profile</div>
+        <div class="fld">
+          <label>How long have you been a DJ? <span class="req">*</span></label>
+          <div class="opts c3" id="g_exp">
+            <div class="opt" data-group="exp" data-val="menos1"><div class="opt-dot"></div>Less than 1 year</div>
+            <div class="opt" data-group="exp" data-val="1a3"><div class="opt-dot"></div>1 to 3 years</div>
+            <div class="opt" data-group="exp" data-val="3a5"><div class="opt-dot"></div>3 to 5 years</div>
+            <div class="opt" data-group="exp" data-val="5a10"><div class="opt-dot"></div>5 to 10 years</div>
+            <div class="opt" data-group="exp" data-val="mais10"><div class="opt-dot"></div>More than 10 years</div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Main musical style <span class="req">*</span></label>
+          <div class="opts c3" id="g_estilo">
+            <div class="opt" data-group="estilo" data-val="techno"><div class="opt-dot"></div>Techno</div>
+            <div class="opt" data-group="estilo" data-val="house"><div class="opt-dot"></div>House</div>
+            <div class="opt" data-group="estilo" data-val="melodic"><div class="opt-dot"></div>Melodic / Afro</div>
+            <div class="opt" data-group="estilo" data-val="dnb"><div class="opt-dot"></div>Drum &amp; Bass</div>
+            <div class="opt" data-group="estilo" data-val="trance"><div class="opt-dot"></div>Trance / Psy</div>
+            <div class="opt" data-group="estilo" data-val="outro"><div class="opt-dot"></div>Other style</div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Have you performed live before? <span class="req">*</span></label>
+          <div class="opts" id="g_live">
+            <div class="opt" data-group="live" data-val="nunca"><div class="opt-dot"></div>Not yet</div>
+            <div class="opt" data-group="live" data-val="privados"><div class="opt-dot"></div>Only private events</div>
+            <div class="opt" data-group="live" data-val="locais"><div class="opt-dot"></div>Local events / bars</div>
+            <div class="opt" data-group="live" data-val="clubes"><div class="opt-dot"></div>Clubs and festivals</div>
+          </div>
+        </div>
+        <div class="fg2">
+          <div class="fld">
+            <label>Do you produce your own music?</label>
+            <div class="opts" id="g_prod">
+              <div class="opt" data-group="prod" data-val="sim"><div class="opt-dot"></div>Yes</div>
+              <div class="opt" data-group="prod" data-val="nao"><div class="opt-dot"></div>No</div>
+              <div class="opt" data-group="prod" data-val="aprendendo"><div class="opt-dot"></div>Learning</div>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Do you have a defined artist name?</label>
+            <div class="opts" id="g_nome_art">
+              <div class="opt" data-group="nome_art" data-val="sim"><div class="opt-dot"></div>Yes, defined</div>
+              <div class="opt" data-group="nome_art" data-val="nao"><div class="opt-dot"></div>Still defining it</div>
+            </div>
+          </div>
+        </div>
+        <div class="fld"><label>Describe your project in one sentence</label><textarea id="v_desc" placeholder="Ex: Melodic techno with African roots, aimed at the European club culture audience..."></textarea></div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="f-sec" id="fs3">
+        <div class="f-sec-title">Current market situation</div>
+        <div class="fld">
+          <label>What do you already have in place? (select all that apply)</label>
+          <div class="opts" id="g_tem">
+            <div class="opt" data-group="tem" data-val="logo" data-multi="1"><div class="opt-sq"></div>Logo / Visual identity</div>
+            <div class="opt" data-group="tem" data-val="epk" data-multi="1"><div class="opt-sq"></div>Press Kit (EPK)</div>
+            <div class="opt" data-group="tem" data-val="fotos" data-multi="1"><div class="opt-sq"></div>Professional photos</div>
+            <div class="opt" data-group="tem" data-val="video" data-multi="1"><div class="opt-sq"></div>Recorded DJ set video</div>
+            <div class="opt" data-group="tem" data-val="redes" data-multi="1"><div class="opt-sq"></div>Active social media</div>
+            <div class="opt" data-group="tem" data-val="booking" data-multi="1"><div class="opt-sq"></div>Booking materials</div>
+            <div class="opt" data-group="tem" data-val="soundcloud" data-multi="1"><div class="opt-sq"></div>SoundCloud / Mixcloud</div>
+            <div class="opt" data-group="tem" data-val="nada" data-multi="1"><div class="opt-sq"></div>Nothing yet / Just starting</div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>What's your biggest challenge right now? <span class="req">*</span></label>
+          <div class="opts" id="g_dor">
+            <div class="opt" data-group="dor" data-val="identidade"><div class="opt-dot"></div>Not sure how to position myself</div>
+            <div class="opt" data-group="dor" data-val="materiais"><div class="opt-dot"></div>Lack of professional materials</div>
+            <div class="opt" data-group="dor" data-val="gigs"><div class="opt-dot"></div>Can't land gigs / bookings</div>
+            <div class="opt" data-group="dor" data-val="network"><div class="opt-dot"></div>Lack of industry network</div>
+            <div class="opt" data-group="dor" data-val="redes"><div class="opt-dot"></div>Social media without a strategy</div>
+            <div class="opt" data-group="dor" data-val="direcao"><div class="opt-dot"></div>Lack of direction and focus</div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>How do you rate your online presence? (1 = weak · 5 = strong)</label>
+          <div class="scale-wrap">
+            <div class="scale-labels"><span>Weak</span><span>Strong</span></div>
+            <div class="scale-btns" id="sc_online">
+              <button type="button" class="sc-btn" onclick="setScale('sc_online',1)">1</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_online',2)">2</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_online',3)">3</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_online',4)">4</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_online',5)">5</button>
+            </div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>How do you rate your networking in the scene? (1 = weak · 5 = strong)</label>
+          <div class="scale-wrap">
+            <div class="scale-labels"><span>Weak</span><span>Strong</span></div>
+            <div class="scale-btns" id="sc_net">
+              <button type="button" class="sc-btn" onclick="setScale('sc_net',1)">1</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_net',2)">2</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_net',3)">3</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_net',4)">4</button>
+              <button type="button" class="sc-btn" onclick="setScale('sc_net',5)">5</button>
+            </div>
+          </div>
+        </div>
+        <div class="fld"><label>What made you want to learn about DJ Euro Management?</label><textarea id="v_motivo" placeholder="How did you hear about the program? What caught your attention?"></textarea></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="f-sec" id="fs4">
+        <div class="f-sec-title">Complete your application</div>
+        <div class="fld">
+          <label>Which cohort would you like to join? <span class="req">*</span></label>
+          <div class="opts" id="g_turma">
+            <div class="opt" data-group="turma" data-val="t1"><div class="opt-dot"></div><div><strong style="display:block;">Cohort 1</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">July · August · September</span></div></div>
+            <div class="opt" data-group="turma" data-val="t2"><div class="opt-dot"></div><div><strong style="display:block;">Cohort 2</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">October · November · December</span></div></div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Preferred payment format <span class="req">*</span></label>
+          <div class="opts" id="g_pag">
+            <div class="opt" data-group="pag" data-val="av_t1"><div class="opt-dot"></div><div><strong style="display:block;">€500 — Upfront</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">Cohort 1 · Discount included</span></div></div>
+            <div class="opt" data-group="pag" data-val="pa_t1"><div class="opt-dot"></div><div><strong style="display:block;">€600 — 2× €300</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">Cohort 1 · Deposit + 30 days</span></div></div>
+            <div class="opt" data-group="pag" data-val="av_t2"><div class="opt-dot"></div><div><strong style="display:block;">€600 — Upfront</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">Cohort 2 · Discount included</span></div></div>
+            <div class="opt" data-group="pag" data-val="pa_t2"><div class="opt-dot"></div><div><strong style="display:block;">€700 — 2× €350</strong><span style="font-size:11px;color:rgba(246,244,238,0.45)">Cohort 2 · Deposit + 30 days</span></div></div>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Preferred session format <span class="req">*</span></label>
+          <div class="opts c3" id="g_sessao">
+            <div class="opt" data-group="sessao" data-val="online"><div class="opt-dot"></div>Online</div>
+            <div class="opt" data-group="sessao" data-val="presencial"><div class="opt-dot"></div>In person (Dublin)</div>
+            <div class="opt" data-group="sessao" data-val="hibrido"><div class="opt-dot"></div>Hybrid</div>
+          </div>
+        </div>
+        <div class="fld"><label>Main goal for the next 12 months</label><textarea id="v_objetivo" placeholder="Ex: Play clubs in Dublin, have a professional visual identity, build a solid fanbase..."></textarea></div>
+        <div class="fld"><label>Anything else you'd like to tell us?</label><textarea id="v_extra" placeholder="Questions, extra context, references, or anything else you think is important..."></textarea></div>
+        <div class="form-note-box">★ After submitting the form, we'll reach out via WhatsApp within <strong>48 hours</strong> to confirm your spot and send the contract. Your information is confidential and used exclusively for the selection process.</div>
+      </div>
+
+      <!-- NAV -->
+      <div class="f-nav" id="fNav">
+        <button class="btn-b" id="btnVoltar" onclick="fPrev()" style="visibility:hidden">← Back</button>
+        <span class="f-nav-info" id="fInfo">Step 1 of 4</span>
+        <button class="btn-n" id="btnAvancar" onclick="fNext()">Next →</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="f-success" id="fSuccess">
+      <div class="suc-icon">★</div>
+      <div class="suc-title">Application submitted!</div>
+      <div class="suc-body">
+        We've received your pre-briefing.<br>
+        We'll be in touch within <strong>48 hours</strong> to confirm your spot.
+      </div>
+      <div class="suc-contacts">
+        <div class="suc-c"><strong>WhatsApp</strong>+353 083 476 4932</div>
+        <div class="suc-c"><strong>Email</strong>pomadexproductions@gmail.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // nav shrink on scroll + scroll progress bar
+  const nav = document.getElementById('mainNav');
+  const progressBar = document.getElementById('scrollProgress');
+  const vinylStage = document.querySelector('.vinyl-stage');
+  window.addEventListener('scroll', ()=>{
+    const scrollY = window.scrollY;
+    if(scrollY > 40) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+    progressBar.style.width = pct + '%';
+
+    if(vinylStage && scrollY < window.innerHeight){
+      vinylStage.style.transform = `translateY(${scrollY * 0.18}px)`;
+    }
+  }, {passive:true});
+
+  // subtle mouse-tilt on badge
+  const vinylTilt = document.querySelector('.vinyl-tilt');
+  if(vinylStage && vinylTilt){
+    vinylStage.addEventListener('mousemove', (e)=>{
+      const rect = vinylStage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      vinylTilt.style.transform = `perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg)`;
+    });
+    vinylStage.addEventListener('mouseleave', ()=>{
+      vinylTilt.style.transform = '';
+    });
+  }
+
+  // Methodology accordion
+  function toggleCurr(headEl){
+    const item = headEl.parentElement;
+    const body = item.querySelector('.curr-body');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.curr-item.open').forEach(i=>{
+      if(i!==item){ i.classList.remove('open'); i.querySelector('.curr-body').style.maxHeight = null; }
+    });
+    if(isOpen){ item.classList.remove('open'); body.style.maxHeight = null; }
+    else { item.classList.add('open'); body.style.maxHeight = body.scrollHeight + 'px'; }
+  }
+  window.addEventListener('load', ()=>{
+    const first = document.querySelector('.curr-item.open .curr-body');
+    if(first) first.style.maxHeight = first.scrollHeight + 'px';
+  });
+
+  // FAQ accordion
+  function toggleFaq(el){
+    const item = el.parentElement;
+    const answer = item.querySelector('.faq-a');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i=>{
+      if(i!==item){ i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = null; }
+    });
+    if(isOpen){ item.classList.remove('open'); answer.style.maxHeight = null; }
+    else { item.classList.add('open'); answer.style.maxHeight = answer.scrollHeight + 'px'; }
+  }
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  revealEls.forEach(el=>io.observe(el));
+
+  // modal
+  const overlay = document.getElementById('modalOverlay');
+  function openModal(){
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOnOverlay(e){
+    if(e.target === overlay) closeModal();
+  }
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+  // ─── FORM STATE ───
+  var fStep = 1;
+  var fData = {};
+
+  document.querySelectorAll('.opt').forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      var group = this.getAttribute('data-group');
+      var val   = this.getAttribute('data-val');
+      var multi = this.getAttribute('data-multi');
+      if (multi) {
+        if (this.classList.contains('sel')) {
+          this.classList.remove('sel');
+          if (!fData[group]) fData[group] = [];
+          fData[group] = fData[group].filter(function(v) { return v !== val; });
+        } else {
+          this.classList.add('sel');
+          if (!fData[group]) fData[group] = [];
+          fData[group].push(val);
+        }
+      } else {
+        document.querySelectorAll('.opt[data-group="' + group + '"]').forEach(function(o) {
+          o.classList.remove('sel');
+        });
+        this.classList.add('sel');
+        fData[group] = val;
+      }
+    });
+  });
+
+  function setScale(id, val) {
+    var btns = document.querySelectorAll('#' + id + ' .sc-btn');
+    btns.forEach(function(b, i) { b.classList.toggle('on', i < val); });
+    fData[id] = val;
+  }
+
+  function updateStepUI() {
+    for (var i = 1; i <= 4; i++) {
+      var sec = document.getElementById('fs' + i);
+      var pill = document.getElementById('fp' + i);
+      sec.classList.toggle('on', i === fStep);
+      pill.classList.remove('active', 'done');
+      if (i < fStep) pill.classList.add('done');
+      if (i === fStep) pill.classList.add('active');
+    }
+    document.getElementById('btnVoltar').style.visibility = fStep > 1 ? 'visible' : 'hidden';
+    document.getElementById('fInfo').textContent = 'Step ' + fStep + ' of 4';
+    var btnAv = document.getElementById('btnAvancar');
+    if (fStep === 4) {
+      btnAv.textContent = 'Submit application ★';
+      btnAv.className = 'btn-s';
+      btnAv.onclick = fSubmit;
+    } else {
+      btnAv.textContent = 'Next →';
+      btnAv.className = 'btn-n';
+      btnAv.onclick = fNext;
+    }
+    document.querySelector('.modal-box').scrollTop = 0;
+  }
+
+  function validate(step) {
+    if (step === 1) {
+      var nome  = document.getElementById('v_nome').value.trim();
+      var arte  = document.getElementById('v_arte').value.trim();
+      var email = document.getElementById('v_email').value.trim();
+      var phone = document.getElementById('v_phone').value.trim();
+      var pais  = document.getElementById('v_pais').value;
+      if (!nome || !arte || !email || !phone || !pais) {
+        flash(['v_nome','v_arte','v_email','v_phone','v_pais']);
+        return false;
+      }
+      return true;
+    }
+    if (step === 2) {
+      if (!fData['exp'] || !fData['estilo'] || !fData['live']) { shake(); return false; }
+      return true;
+    }
+    if (step === 3) {
+      if (!fData['dor']) { shake(); return false; }
+      return true;
+    }
+    if (step === 4) {
+      if (!fData['turma'] || !fData['pag'] || !fData['sessao']) { shake(); return false; }
+      return true;
+    }
+    return true;
+  }
+
+  function flash(ids) {
+    ids.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el || el.value.trim()) return;
+      el.style.borderColor = '#ff7a3c';
+      el.style.boxShadow   = '0 0 0 3px rgba(255,122,60,.15)';
+      setTimeout(function() { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2000);
+    });
+  }
+
+  function shake() {
+    var btn = document.getElementById('btnAvancar');
+    var pos = [-5, 5, -4, 4, 0];
+    pos.forEach(function(x, i) {
+      setTimeout(function() { btn.style.transform = 'translateX(' + x + 'px)'; }, i * 60);
+    });
+  }
+
+  function fNext() {
+    if (!validate(fStep)) return;
+    if (fStep < 4) { fStep++; updateStepUI(); }
+  }
+  function fPrev() {
+    if (fStep > 1) { fStep--; updateStepUI(); }
+  }
+
+  // ═══════════════════════════════════════════════════
+  // CONFIGURATION — fill in before using
+  // ═══════════════════════════════════════════════════
+  var CONFIG = {
+    sheetsURL: 'https://script.google.com/macros/s/AKfycbzdDkp1-VuhVlHU__cH1KNcxSzdISehbSwq_kGMpK-4pn7l1R5xL83QCqBMQds51L3rFA/exec',
+    emailjs_service:  'service_b5mvrkt',
+    emailjs_template: 'template_8gtgsuu',
+    emailjs_pubkey:   'j-GIsMK8RULMGTcDp',
+    whatsapp_num: '353834764932'
+  };
+  // ═══════════════════════════════════════════════════
+
+  function collectData() {
+    fData.nome   = document.getElementById('v_nome').value.trim();
+    fData.arte   = document.getElementById('v_arte').value.trim();
+    fData.email  = document.getElementById('v_email').value.trim();
+    fData.phone  = document.getElementById('v_phone').value.trim();
+    fData.pais   = document.getElementById('v_pais').value;
+    fData.cidade = document.getElementById('v_cidade').value.trim();
+    fData.social = document.getElementById('v_social').value.trim();
+    fData.desc   = document.getElementById('v_desc').value.trim();
+    fData.motivo = document.getElementById('v_motivo').value.trim();
+    fData.obj    = document.getElementById('v_objetivo').value.trim();
+    fData.extra  = document.getElementById('v_extra').value.trim();
+    fData.data_inscricao = new Date().toLocaleString('en-IE', {timeZone:'Europe/Dublin'});
+  }
+
+  // ── 1. GOOGLE SHEETS ──────────────────────────────
+  function saveToSheets(data) {
+    if (CONFIG.sheetsURL === 'PASTE_YOUR_APPS_SCRIPT_URL_HERE') {
+      console.warn('⚠️ Google Sheets not configured yet.');
+      return Promise.resolve();
+    }
+    return fetch(CONFIG.sheetsURL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function() {
+      console.log('✅ Saved to Google Sheets');
+    }).catch(function(e) {
+      console.error('❌ Sheets error:', e);
+    });
+  }
+
+  // ── 2. EMAILJS ────────────────────────────────────
+  function sendEmail(data) {
+    if (CONFIG.emailjs_pubkey === 'PASTE_YOUR_PUBLIC_KEY') {
+      console.warn('⚠️ EmailJS not configured yet.');
+      return Promise.resolve();
+    }
+    return new Promise(function(resolve) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+      s.onload = function() {
+        emailjs.init({ publicKey: CONFIG.emailjs_pubkey });
+        var turmaLabel = { t1: 'Cohort 1 (Jul–Sep)', t2: 'Cohort 2 (Oct–Dec)' }[data.turma] || data.turma;
+        var pagLabel   = { av_t1:'€500 Upfront', pa_t1:'€600 Installments 2×300', av_t2:'€600 Upfront', pa_t2:'€700 Installments 2×350' }[data.pag] || data.pag;
+        emailjs.send(CONFIG.emailjs_service, CONFIG.emailjs_template, {
+          to_name:         'Pemax',
+          artista_nome:    data.nome,
+          artista_arte:    data.arte,
+          artista_email:   data.email,
+          artista_phone:   data.phone,
+          artista_pais:    data.pais,
+          artista_cidade:  data.cidade,
+          artista_social:  data.social,
+          artista_exp:     data.exp,
+          artista_estilo:  data.estilo,
+          artista_live:    data.live,
+          artista_dor:     data.dor,
+          artista_turma:   turmaLabel,
+          artista_pag:     pagLabel,
+          artista_sessao:  data.sessao,
+          artista_obj:     data.obj,
+          artista_desc:    data.desc,
+          artista_motivo:  data.motivo,
+          artista_extra:   data.extra,
+          data_inscricao:  data.data_inscricao
+        }).then(function() {
+          console.log('✅ Email sent via EmailJS');
+          resolve();
+        }, function(err) {
+          console.error('❌ EmailJS error:', err);
+          resolve();
+        });
+      };
+      s.onerror = function() { console.error('❌ Failed to load EmailJS'); resolve(); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // ── 3. WHATSAPP ──────────────────────────────────
+  function sendWhatsApp(data) {
+    var temArr = Array.isArray(data.tem) ? data.tem.join(', ') : (data.tem || 'not provided');
+    var turmaLabel = data.turma === 't1' ? 'Cohort 1 — Jul/Aug/Sep' : 'Cohort 2 — Oct/Nov/Dec';
+    var pagLabels  = { av_t1:'€500 Upfront (Cohort 1)', pa_t1:'€600 Installments 2×300 (Cohort 1)', av_t2:'€600 Upfront (Cohort 2)', pa_t2:'€700 Installments 2×350 (Cohort 2)' };
+    var msg = [
+      '🌟 *NEW APPLICATION — DJ EURO MANAGEMENT*',
+      '📅 ' + data.data_inscricao, '',
+      '👤 *PERSONAL DETAILS*',
+      '• Name: ' + data.nome,
+      '• Artist name: ' + data.arte,
+      '• Email: ' + data.email,
+      '• WhatsApp: ' + data.phone,
+      '• Country: ' + data.pais + (data.cidade ? ' — ' + data.cidade : ''),
+      '• Social: ' + (data.social || '—'), '',
+      '🎧 *ARTISTIC PROFILE*',
+      '• Experience: ' + (data.exp || '—'),
+      '• Style: ' + (data.estilo || '—'),
+      '• Live performance: ' + (data.live || '—'),
+      '• Production: ' + (data.prod || '—'),
+      '• Project: ' + (data.desc || '—'), '',
+      '📊 *CURRENT SITUATION*',
+      '• Already has: ' + temArr,
+      '• Biggest challenge: ' + (data.dor || '—'),
+      '• Online presence: ' + (data.sc_online || '—') + '/5',
+      '• Networking: ' + (data.sc_net || '—') + '/5',
+      '• Motivation: ' + (data.motivo || '—'), '',
+      '✍️ *APPLICATION*',
+      '• Cohort: ' + turmaLabel,
+      '• Payment: ' + (pagLabels[data.pag] || data.pag),
+      '• Sessions: ' + (data.sessao || '—'),
+      '• 12-month goal: ' + (data.obj || '—'),
+      '• Notes: ' + (data.extra || '—')
+    ].join('\n');
+
+    var url = 'https://wa.me/' + CONFIG.whatsapp_num + '?text=' + encodeURIComponent(msg);
+    setTimeout(function() { window.open(url, '_blank'); }, 800);
+  }
+
+  // ── MAIN SUBMIT ──────────────────────────────
+  function fSubmit() {
+    if (!validate(4)) return;
+    collectData();
+
+    var btn = document.getElementById('btnAvancar');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+
+    Promise.all([
+      saveToSheets(fData),
+      sendEmail(fData)
+    ]).finally(function() {
+      sendWhatsApp(fData);
+      document.getElementById('formWrap').style.display = 'none';
+      document.getElementById('fSuccess').classList.add('on');
+    });
+  }
+</script>
+
+</body>
+</html>
